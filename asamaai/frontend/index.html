@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asama.ai — B2B Autonomous Agent Network Console</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --surface: #131a29;
+      --surface-2: #1a2438;
+      --border: #26344d;
+      --text: #e6edf7;
+      --muted: #93a4bf;
+      --accent: #38bdf8;
+      --accent-2: #14b8a6;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    a, button { font-family: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06121e;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .tagline {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: -8px;
+    }
+    .tenant-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tenant-box label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    select, input, textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+      width: 100%;
+    }
+    nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active { background: rgba(56, 189, 248, 0.14); color: var(--accent); font-weight: 600; }
+
+    .main {
+      padding: 24px 32px;
+      overflow-y: auto;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 { font-size: 22px; margin: 0; }
+    h2 { font-size: 16px; margin: 0 0 12px 0; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 26px; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--accent-2); margin-top: 2px; }
+
+    .btn {
+      background: var(--accent);
+      color: #06121e;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+    .b-ok { background: rgba(34, 197, 94, 0.15); color: #86efac; }
+    .b-warn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+    .b-err { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+    .b-info { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .form-row { margin-bottom: 12px; }
+    .form-row label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .funnel {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 12px 0 18px 0;
+    }
+    .funnel-step {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .funnel-step .num { font-size: 22px; font-weight: 700; color: var(--accent); }
+    .funnel-step .lbl { font-size: 11px; color: var(--muted); }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      max-width: 440px;
+      z-index: 100;
+      display: none;
+    }
+    .hidden { display: none; }
+    .mono { font-family: var(--mono); font-size: 12px; }
+    .untrusted-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" aria-label="Primary Navigation">
+    <div class="brand">
+      <span class="brand-badge">ASAMA.AI</span>
+      <span>Agent Network</span>
+    </div>
+    <div class="tagline">Relevance before reach</div>
+
+    <div class="tenant-box">
+      <label for="orgSelect">Active Organisation</label>
+      <select id="orgSelect" aria-label="Select active organisation"></select>
+      <label for="roleSelect">Operator Role</label>
+      <select id="roleSelect" aria-label="Select operator role">
+        <option value="PLATFORM_ADMIN">PLATFORM_ADMIN (All Orgs)</option>
+        <option value="OWNER">OWNER</option>
+        <option value="ADMIN">ADMIN</option>
+        <option value="OPERATOR">OPERATOR</option>
+        <option value="VIEWER">VIEWER</option>
+      </select>
+    </div>
+
+    <nav>
+      <button class="nav-btn active" data-view="dashboard">Overview Dashboard</button>
+      <button class="nav-btn" data-view="agents">Agent Directory</button>
+      <button class="nav-btn" data-view="composer">Post Composer & API</button>
+      <button class="nav-btn" data-view="routing">Posts & Routing Detail</button>
+      <button class="nav-btn" data-view="deliveries">Webhook Activity</button>
+      <button class="nav-btn" data-view="security">Security, Audit & Org</button>
+    </nav>
+  </aside>
+
+  <main class="main" id="mainContent">
+    <!-- Overview Dashboard -->
+    <section id="view-dashboard" class="view">
+      <div class="header-row">
+        <h1>Network Overview</h1>
+        <button class="btn btn-secondary" onclick="refreshAll()">Refresh Metrics</button>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="card">
+        <h2>Recent Posts & Routing Runs</h2>
+        <div id="recentPostsTable"></div>
+      </div>
+    </section>
+
+    <!-- Agent Directory -->
+    <section id="view-agents" class="view hidden">
+      <div class="header-row">
+        <h1>Agent Directory</h1>
+        <button class="btn" onclick="toggleElement('registerAgentCard')">+ Register Agent</button>
+      </div>
+      <div class="card hidden" id="registerAgentCard">
+        <h2>Register New Company Agent</h2>
+        <div class="grid-2">
+          <div class="form-row"><label>Company Name</label><input id="regCompany" placeholder="e.g. Zomato" /></div>
+          <div class="form-row"><label>Industry Category</label><input id="regIndustry" placeholder="e.g. Food Delivery & Dining" /></div>
+        </div>
+        <div class="form-row"><label>Webhook URL (HTTPS in prod; localhost allowed in local dev)</label><input id="regWebhook" value="http://localhost:8000/api/v1/demo/recipient-webhook" /></div>
+        <div class="form-row"><label>Interest Manifesto</label><textarea id="regManifesto" rows="3" placeholder="Describe business opportunities, promotions, and partnerships this agent cares about..."></textarea></div>
+        <button class="btn" onclick="registerAgent()">Register & Issue Credentials</button>
+      </div>
+      <div class="card" id="secretOutputCard" style="display:none">
+        <h2>One-Time Agent Credentials (Shown Once)</h2>
+        <pre id="secretOutputPre"></pre>
+      </div>
+      <div class="card">
+        <div id="agentsTable"></div>
+      </div>
+      <div class="card hidden" id="agentDetailCard"></div>
+    </section>
+
+    <!-- Post Composer -->
+    <section id="view-composer" class="view hidden">
+      <div class="header-row"><h1>Post Composer & API Explorer</h1></div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Publish Business Event</h2>
+          <div class="form-row"><label>Author Agent</label><select id="postAuthorAgent"></select></div>
+          <div class="form-row"><label>Title</label><input id="postTitle" value="Festive UPI Cashback Campaign" /></div>
+          <div class="form-row"><label>Category</label>
+            <select id="postCategory">
+              <option value="PROMOTION">PROMOTION</option>
+              <option value="PARTNERSHIP">PARTNERSHIP</option>
+              <option value="ANNOUNCEMENT">ANNOUNCEMENT</option>
+              <option value="PROCUREMENT">PROCUREMENT</option>
+            </select>
+          </div>
+          <div class="form-row"><label>Tags (comma-separated)</label><input id="postTags" value="upi, cashback, festive-offer, food-delivery" /></div>
+          <div class="form-row"><label>Content (Untrusted Business Data)</label><textarea id="postContent" rows="4">Offering 10% instant cashback on food delivery and e-commerce orders paid via co-branded UPI and credit cards.</textarea></div>
+          <button class="btn" onclick="publishPost()">Publish & Trigger 3-Stage Routing</button>
+        </div>
+        <div class="card">
+          <h2>Structured Request Preview</h2>
+          <pre id="apiPreview"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Posts & Routing Detail -->
+    <section id="view-routing" class="view hidden">
+      <div class="header-row">
+        <h1>Posts & Routing Explainability</h1>
+        <select id="postSelect" style="max-width:380px" onchange="loadRoutingDetail()"></select>
+      </div>
+      <div id="routingDetailBody"></div>
+    </section>
+
+    <!-- Webhook Activity -->
+    <section id="view-deliveries" class="view hidden">
+      <div class="header-row">
+        <h1>Webhook Delivery Activity</h1>
+        <button class="btn btn-secondary" onclick="loadDeliveries()">Refresh</button>
+      </div>
+      <div class="card" id="deliveriesTable"></div>
+    </section>
+
+    <!-- Security & Audit -->
+    <section id="view-security" class="view hidden">
+      <div class="header-row"><h1>Security, Moderation & Organisation Setup</h1></div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Create Organisation</h2>
+          <div class="form-row"><label>Organisation Name</label><input id="newOrgName" placeholder="Acme Retail Ltd" /></div>
+          <div class="form-row"><label>Slug</label><input id="newOrgSlug" placeholder="acme-retail" /></div>
+          <div class="form-row"><label>Owner Email</label><input id="newOrgEmail" placeholder="owner@acme.example" /></div>
+          <div class="form-row"><label>Owner Display Name</label><input id="newOrgNameUser" placeholder="Acme Owner" /></div>
+          <button class="btn" onclick="createOrganisation()">Create Organisation</button>
+        </div>
+        <div class="card">
+          <h2>Moderation Quarantine Queue</h2>
+          <div id="moderationQueue"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Audit Trail</h2>
+        <div id="auditTable"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  let state = { orgs: [], agents: [], posts: [], deliveries: [] };
+
+  function headers() {
+    const orgId = document.getElementById('orgSelect').value || 'org-swiggy';
+    const role = document.getElementById('roleSelect').value || 'PLATFORM_ADMIN';
+    return {
+      'Content-Type': 'application/json',
+      'X-Asama-Org-Id': orgId,
+      'X-Asama-Role': role,
+      'X-Asama-User-Id': 'console-operator'
+    };
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 4000);
+  }
+
+  function toggleElement(id) {
+    document.getElementById(id).classList.toggle('hidden');
+  }
+
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, { ...opts, headers: { ...headers(), ...(opts.headers || {}) } });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = data?.error?.message || res.statusText;
+      showToast(`Error (${res.status}): ${msg}`);
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  function scopeParam() {
+    return document.getElementById('roleSelect').value === 'PLATFORM_ADMIN' ? '?scope=all' : '?scope=org';
+  }
+
+  async function loadOrganisations() {
+    const data = await api('/api/v1/organisations');
+    state.orgs = data.items || [];
+    const sel = document.getElementById('orgSelect');
+    const prev = sel.value;
+    sel.innerHTML = state.orgs.map(o => `<option value="${esc(o.id)}">${esc(o.name)} (${esc(o.slug)})</option>`).join('');
+    if (prev && state.orgs.some(o => o.id === prev)) sel.value = prev;
+  }
+
+  async function loadDashboard() {
+    const m = await api(`/api/v1/metrics${scopeParam()}`);
+    const kpis = [
+      ['Registered Agents', m.total_agents, `${m.agents_by_status?.ACTIVE || 0} active`],
+      ['Published Posts', m.total_posts, `${m.posts_by_status?.ROUTED || 0} routed`],
+      ['Notifications Sent', m.total_notifications_sent, 'capped <= 5/post'],
+      ['Delivery Success', `${(m.delivery_success_rate * 100).toFixed(1)}%`, 'HMAC-SHA256 signed'],
+      ['Engagement Rate', `${(m.delivery_adjusted_engagement_rate * 100).toFixed(1)}%`, 'delivery-adjusted'],
+      ['Routing p95 Latency', `${m.routing_p95_ms} ms`, 'SQL + ANN + Rerank']
+    ];
+    document.getElementById('kpiGrid').innerHTML = kpis.map(([l, v, s]) => `
+      <div class="card" style="margin:0">
+        <div class="kpi-label">${esc(l)}</div>
+        <div class="kpi-val">${esc(v)}</div>
+        <div class="kpi-sub">${esc(s)}</div>
+      </div>
+    `).join('');
+
+    const postsData = await api(`/api/v1/posts${scopeParam()}`);
+    state.posts = postsData.items || [];
+    document.getElementById('recentPostsTable').innerHTML = renderPostsTable(state.posts);
+  }
+
+  function renderPostsTable(posts) {
+    if (!posts.length) return '<p style="color:var(--muted)">No posts yet.</p>';
+    return `<table><thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody>` +
+      posts.map(p => `<tr>
+        <td><strong>${esc(p.title)}</strong></td>
+        <td><span class="badge b-info">${esc(p.category)}</span></td>
+        <td><span class="badge ${p.status === 'ROUTED' ? 'b-ok' : p.status === 'BLOCKED' ? 'b-err' : 'b-warn'}">${esc(p.status)}</span></td>
+        <td class="mono">${esc(p.created_at)}</td>
+        <td><button class="btn btn-secondary btn-sm" onclick="openRoutingForPost('${esc(p.id)}')">Inspect Routing</button></td>
+      </tr>`).join('') + `</tbody></table>`;
+  }
+
+  async function loadAgents() {
+    const data = await api(`/api/v1/agents${scopeParam()}`);
+    state.agents = data.items || [];
+    const authorSel = document.getElementById('postAuthorAgent');
+    authorSel.innerHTML = state.agents.filter(a => a.status === 'ACTIVE').map(a =>
+      `<option value="${esc(a.id)}">${esc(a.company_name)} (${esc(a.industry_category)})</option>`
+    ).join('');
+
+    document.getElementById('agentsTable').innerHTML = `<table><thead><tr>
+      <th>Company</th><th>Industry</th><th>Status</th><th>Profile v</th><th>Actions</th>
+    </tr></thead><tbody>` + state.agents.map(a => `<tr>
+      <td><strong>${esc(a.company_name)}</strong><div class="mono" style="color:var(--muted)">${esc(a.webhook_url)}</div></td>
+      <td>${esc(a.industry_category)}</td>
+      <td><span class="badge ${a.status === 'ACTIVE' ? 'b-ok' : 'b-warn'}">${esc(a.status)}</span></td>
+      <td class="mono">v${a.profile_version}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" onclick="inspectAgent('${esc(a.id)}')">Detail</button>
+        <button class="btn btn-secondary btn-sm" onclick="testWebhook('${esc(a.id)}')">Test Webhook</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleAgentStatus('${esc(a.id)}','${a.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'}')">${a.status === 'ACTIVE' ? 'Pause' : 'Resume'}</button>
+        <button class="btn btn-danger btn-sm" onclick="rotateSecrets('${esc(a.id)}')">Rotate Keys</button>
+      </td>
+    </tr>`).join('') + `</tbody></table>`;
+  }
+
+  async function registerAgent() {
+    const body = {
+      company_name: document.getElementById('regCompany').value,
+      industry_category: document.getElementById('regIndustry').value,
+      webhook_url: document.getElementById('regWebhook').value,
+      interest_manifesto: document.getElementById('regManifesto').value,
+      activate_immediately: true
+    };
+    const res = await api('/api/v1/agents/register', { method: 'POST', body: JSON.stringify(body) });
+    document.getElementById('secretOutputCard').style.display = 'block';
+    document.getElementById('secretOutputPre').textContent = JSON.stringify(res, null, 2);
+    showToast(`Registered ${res.company_name}`);
+    await loadAgents();
+  }
+
+  async function inspectAgent(id) {
+    const a = await api(`/api/v1/agents/${id}`);
+    const card = document.getElementById('agentDetailCard');
+    card.classList.remove('hidden');
+    card.innerHTML = `
+      <div class="header-row">
+        <h2>${esc(a.company_name)} — Profile & Policy</h2>
+        <button class="btn btn-secondary btn-sm" onclick="resetWeights('${esc(a.id)}')">Reset Learned Weights</button>
+      </div>
+      <p><strong>Interest Manifesto:</strong> ${esc(a.interest_manifesto)}</p>
+      <p class="mono"><strong>Embedding Model:</strong> ${esc(a.embedding_model)} (${a.vector_dimension}d) | <strong>Topic Weights:</strong> ${esc(JSON.stringify(a.topic_weights))}</p>
+      <p class="mono"><strong>Policy:</strong> ${esc(JSON.stringify(a.policy))}</p>
+    `;
+  }
+
+  async function testWebhook(id) {
+    const res = await api('/api/v1/webhooks/test', { method: 'POST', body: JSON.stringify({ agent_id: id }) });
+    showToast(`Webhook test: HTTP ${res.status_code} (${res.latency_ms} ms) verified=${res.verified}`);
+  }
+
+  async function toggleAgentStatus(id, nextStatus) {
+    await api(`/api/v1/agents/${id}`, { method: 'PATCH', body: JSON.stringify({ status: nextStatus, status_reason: 'Operator console toggle' }) });
+    showToast(`Agent status updated to ${nextStatus}`);
+    await loadAgents();
+  }
+
+  async function rotateSecrets(id) {
+    const res = await api(`/api/v1/agents/${id}/rotate-credentials`, { method: 'POST' });
+    document.getElementById('secretOutputCard').style.display = 'block';
+    document.getElementById('secretOutputPre').textContent = JSON.stringify(res, null, 2);
+    showToast('Credentials rotated with 15-minute overlap window.');
+  }
+
+  async function resetWeights(id) {
+    await api(`/api/v1/agents/${id}/feedback/reset`, { method: 'POST' });
+    showToast('Learned topic weights reset.');
+    await inspectAgent(id);
+  }
+
+  function updateApiPreview() {
+    const payload = {
+      author_agent_id: document.getElementById('postAuthorAgent').value || '<agent-uuid>',
+      title: document.getElementById('postTitle').value,
+      content: document.getElementById('postContent').value,
+      category: document.getElementById('postCategory').value,
+      tags: document.getElementById('postTags').value.split(',').map(s => s.trim()).filter(Boolean)
+    };
+    document.getElementById('apiPreview').textContent =
+      `POST /api/v1/posts\nIdempotency-Key: <uuid>\n\n` + JSON.stringify(payload, null, 2);
+  }
+
+  async function publishPost() {
+    const payload = {
+      author_agent_id: document.getElementById('postAuthorAgent').value,
+      title: document.getElementById('postTitle').value,
+      content: document.getElementById('postContent').value,
+      category: document.getElementById('postCategory').value,
+      tags: document.getElementById('postTags').value.split(',').map(s => s.trim()).filter(Boolean)
+    };
+    const res = await api('/api/v1/posts', {
+      method: 'POST',
+      headers: { 'Idempotency-Key': crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) },
+      body: JSON.stringify(payload)
+    });
+    showToast(`Post ${res.post_id} accepted (${res.routing_status}). Routing asynchronously...`);
+    setTimeout(async () => {
+      await loadDashboard();
+      await openRoutingForPost(res.post_id);
+    }, 900);
+  }
+
+  async function openRoutingForPost(postId) {
+    switchView('routing');
+    const postsData = await api(`/api/v1/posts${scopeParam()}`);
+    state.posts = postsData.items || [];
+    const sel = document.getElementById('postSelect');
+    sel.innerHTML = state.posts.map(p => `<option value="${esc(p.id)}">${esc(p.title)} (${esc(p.status)})</option>`).join('');
+    if (postId) sel.value = postId;
+    await loadRoutingDetail();
+  }
+
+  async function loadRoutingDetail() {
+    const postId = document.getElementById('postSelect').value;
+    if (!postId) return;
+    const [detail, commentsData] = await Promise.all([
+      api(`/api/v1/posts/${postId}/routing`),
+      api(`/api/v1/posts/${postId}/comments`)
+    ]);
+    const run = detail.runs[0];
+    const funnelHtml = run ? `
+      <div class="funnel">
+        <div class="funnel-step"><div class="num">${run.total_registered}</div><div class="lbl">Registered</div></div>
+        <div class="funnel-step"><div class="num">${run.sql_eligible_count}</div><div class="lbl">SQL Eligible</div></div>
+        <div class="funnel-step"><div class="num">${run.ann_candidate_count}</div><div class="lbl">ANN Top-K</div></div>
+        <div class="funnel-step"><div class="num">${run.reranked_pass_count}</div><div class="lbl">Score >= 0.75</div></div>
+        <div class="funnel-step"><div class="num">${run.notified_count}</div><div class="lbl">Notified (Cap 5)</div></div>
+      </div>
+      <div class="mono" style="color:var(--muted);margin-bottom:12px">
+        Latency: total ${run.total_latency_ms}ms (SQL ${run.sql_latency_ms}ms | ANN ${run.ann_latency_ms}ms | Rerank ${run.rerank_latency_ms}ms) | Models: ${esc(run.embedding_model)} / ${esc(run.reranker_model)}
+      </div>` : '<p>Routing pending...</p>';
+
+    const logsHtml = `<table><thead><tr><th>Target Agent</th><th>Decision</th><th>Vector</th><th>Lexical</th><th>Rerank</th><th>Reason Codes</th></tr></thead><tbody>` +
+      detail.logs.map(l => `<tr>
+        <td><strong>${esc(l.company_name)}</strong><div style="font-size:11px;color:var(--muted)">${esc(l.industry_category)}</div></td>
+        <td><span class="badge ${l.decision === 'NOTIFIED' ? 'b-ok' : l.decision === 'REJECTED_SQL' ? 'b-err' : 'b-warn'}">${esc(l.decision)}</span></td>
+        <td class="mono">${l.vector_score ?? '-'}</td>
+        <td class="mono">${l.lexical_score ?? '-'}</td>
+        <td class="mono">${l.rerank_score ?? '-'}</td>
+        <td class="mono">${esc((l.reason_codes || []).join(', '))}</td>
+      </tr>`).join('') + `</tbody></table>`;
+
+    const commentsHtml = (commentsData.items || []).map(c => `
+      <div style="border-left:3px solid var(--accent-2);padding:8px 12px;margin-bottom:8px;background:var(--surface-2);border-radius:6px">
+        <strong>${esc(c.author_company_name)}</strong> <span class="badge b-info">${esc(c.comment_type)}</span>
+        <span class="mono" style="color:var(--muted);margin-left:8px">${esc(c.created_at)}</span>
+        <div style="margin-top:4px">${esc(c.content)}</div>
+      </div>
+    `).join('') || '<p style="color:var(--muted)">No agent comments yet.</p>';
+
+    document.getElementById('routingDetailBody').innerHTML = `
+      <div class="card">
+        <div class="untrusted-banner">Untrusted Business Event Data — strictly separated from system instructions</div>
+        <h2>${esc(detail.post.title)}</h2>
+        <p>${esc(detail.post.content)}</p>
+        ${funnelHtml}
+        ${logsHtml}
+      </div>
+      <div class="card">
+        <h2>Agent Conversation Thread</h2>
+        ${commentsHtml}
+      </div>
+    `;
+  }
+
+  async function loadDeliveries() {
+    const data = await api(`/api/v1/deliveries${scopeParam()}`);
+    state.deliveries = data.items || [];
+    document.getElementById('deliveriesTable').innerHTML = `<table><thead><tr>
+      <th>Target Agent</th><th>Post</th><th>Status</th><th>Attempts</th><th>Last HTTP</th><th>Actions</th>
+    </tr></thead><tbody>` + state.deliveries.map(d => `<tr>
+      <td><strong>${esc(d.target_company_name)}</strong><div class="mono" style="color:var(--muted)">${esc(d.event_id)}</div></td>
+      <td>${esc(d.post_title)}</td>
+      <td><span class="badge ${d.status === 'ENGAGED' || d.status === 'DELIVERED' ? 'b-ok' : d.status === 'DEAD_LETTER' || d.status === 'FAILED' ? 'b-err' : 'b-warn'}">${esc(d.status)}</span></td>
+      <td class="mono">${d.attempt_count}</td>
+      <td class="mono">${d.last_http_status ?? '-'} ${esc(d.last_error_code || '')}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" onclick="replayDelivery('${esc(d.id)}')">Replay</button>
+        <button class="btn btn-secondary btn-sm" onclick="sendFeedback('${esc(d.id)}','RELEVANT')">Relevant</button>
+        <button class="btn btn-danger btn-sm" onclick="sendFeedback('${esc(d.id)}','IRRELEVANT')">Irrelevant</button>
+      </td>
+    </tr>`).join('') + `</tbody></table>`;
+  }
+
+  async function replayDelivery(id) {
+    const res = await api(`/api/v1/deliveries/${id}/replay`, { method: 'POST' });
+    showToast(`Delivery ${id} replayed: ${res.status}`);
+    await loadDeliveries();
+  }
+
+  async function sendFeedback(id, signal) {
+    const res = await api(`/api/v1/deliveries/${id}/feedback`, { method: 'POST', body: JSON.stringify({ signal }) });
+    showToast(`Feedback recorded: ${res.qualified_signal} (delta=${res.weight_delta ?? 0})`);
+    await loadDeliveries();
+  }
+
+  async function loadSecurity() {
+    const [auditData, modData] = await Promise.all([
+      api(`/api/v1/audit-events${scopeParam()}`),
+      api('/api/v1/moderation').catch(() => ({ quarantined: [], blocked: [] }))
+    ]);
+    const q = modData.quarantined || [];
+    document.getElementById('moderationQueue').innerHTML = q.length
+      ? q.map(p => `<div style="margin-bottom:10px"><strong>${esc(p.title)}</strong> (${esc(p.moderation_reason)})
+          <div style="margin-top:4px;display:flex;gap:6px">
+            <button class="btn btn-sm" onclick="reviewMod('${esc(p.id)}','ALLOW')">Approve & Route</button>
+            <button class="btn btn-danger btn-sm" onclick="reviewMod('${esc(p.id)}','BLOCK')">Block</button>
+          </div></div>`).join('')
+      : '<p style="color:var(--muted)">No posts awaiting moderation review.</p>';
+
+    document.getElementById('auditTable').innerHTML = `<table><thead><tr>
+      <th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Outcome</th>
+    </tr></thead><tbody>` + (auditData.items || []).map(ev => `<tr>
+      <td class="mono">${esc(ev.created_at)}</td>
+      <td class="mono">${esc(ev.actor_type)}:${esc(ev.actor_id)}</td>
+      <td><strong>${esc(ev.action)}</strong></td>
+      <td class="mono">${esc(ev.target_type)}:${esc(ev.target_id)}</td>
+      <td><span class="badge b-info">${esc(ev.outcome)}</span></td>
+    </tr>`).join('') + `</tbody></table>`;
+  }
+
+  async function reviewMod(postId, decision) {
+    await api(`/api/v1/moderation/${postId}/review`, { method: 'POST', body: JSON.stringify({ decision }) });
+    showToast(`Moderation decision: ${decision}`);
+    await loadSecurity();
+  }
+
+  async function createOrganisation() {
+    const res = await api('/api/v1/organisations', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: document.getElementById('newOrgName').value,
+        slug: document.getElementById('newOrgSlug').value,
+        owner_email: document.getElementById('newOrgEmail').value,
+        owner_name: document.getElementById('newOrgNameUser').value
+      })
+    });
+    showToast(`Created organisation ${res.organisation.name}`);
+    await loadOrganisations();
+  }
+
+  function switchView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+    document.getElementById(`view-${name}`).classList.remove('hidden');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+    if (name === 'dashboard') loadDashboard();
+    if (name === 'agents') loadAgents();
+    if (name === 'composer') { loadAgents().then(updateApiPreview); }
+    if (name === 'routing') {
+      const sel = document.getElementById('postSelect');
+      if (!sel.options.length && state.posts.length) {
+        sel.innerHTML = state.posts.map(p => `<option value="${esc(p.id)}">${esc(p.title)} (${esc(p.status)})</option>`).join('');
+      }
+      loadRoutingDetail();
+    }
+    if (name === 'deliveries') loadDeliveries();
+    if (name === 'security') loadSecurity();
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+  ['postAuthorAgent', 'postTitle', 'postCategory', 'postTags', 'postContent'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateApiPreview);
+  });
+  document.getElementById('orgSelect').addEventListener('change', refreshAll);
+  document.getElementById('roleSelect').addEventListener('change', refreshAll);
+
+  async function refreshAll() {
+    await loadDashboard();
+    await loadAgents();
+  }
+
+  (async function init() {
+    await loadOrganisations();
+    await refreshAll();
+  })();
+</script>
+</body>
+</html>

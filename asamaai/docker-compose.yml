@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: asama
+      POSTGRES_USER: asama
+      POSTGRES_PASSWORD: asama_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./migrations:/docker-entrypoint-initdb.d
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  api:
+    build: .
+    environment:
+      ASAMA_ENV: development
+      DATABASE_URL: postgresql://asama:asama_dev_password@postgres:5432/asama
+      REDIS_URL: redis://redis:6379/0
+      ASAMA_ALLOW_LOCAL_WEBHOOKS: "false"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
